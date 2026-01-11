@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>CALCULATOR</title>
+  <style>
+  html,body
+  {
+    height:100vh;
+    width:100%;
+    background: linear-gradient(80deg,darkblue,black);
+    display:flex;
+    margin:0;
+    position:fixed;
+    }
+  .box{
+  margin:0;
+  }
+  .inp{
+    height:40vh;
+    width:492px;
+    filter:contrast(80%);
+    background: transparent;
+    border:none;
+    font-size:60px;
+    text-align:right;
+    padding-right:10px;
+    cursor:pointer;
+    
+    color:white;
+
+    }
+  .inp::placeholder{
+    color:white;
+    
+    text-align:right; }
+    
+    .btn{
+      margin:25px;
+      border-radius:25%;
+      width:70px;
+      font:bold;
+      padding:20px;
+      border:none;
+      background:transparent;
+      font-size:35px;
+      
+      color:white;
+    }
+    #equal{
+      background:red;
+      color:white;
+    }
+    #exbtn{
+      color:lime;
+      
+    }
+  
+    
+    
+  </style>
+</head>
+<body>
+  <div class = "cal">
+    <div class ="box">
+      <input type ="text" placeholder="0" class="inp" readonly="">
+    
+
+  <button class="btn" id="exbtn">AC</button>
+  <button class="btn" id="exbtn">%</button>
+  <button class="btn" id="exbtn">DEL</button>
+  <button class="btn" id="exbtn">/</button>
+
+  <button class="btn">7</button>
+  <button class="btn">8</button>
+  <button class="btn">9</button>
+  <button class="btn" id="exbtn">×</button>
+
+  <button class="btn">4</button>
+  <button class="btn">5</button>
+  <button class="btn">6</button>
+  <button class="btn" id="exbtn">+</button>
+
+  <button class="btn">1</button>
+  <button class="btn">2</button>
+  <button class="btn">3</button>
+  <button class="btn" id="exbtn">-</button>
+
+  <button class="btn">0</button>
+  <button class="btn">00</button>
+  <button class="btn">.</button>
+  <button class="btn" id="equal">=</button>
+  </div>
+  </div>
+<script>
+const input = document.querySelector(".inp");
+const buttons = document.querySelectorAll(".btn");
+
+let expression = "";
+
+const operators = ["+", "-", "×", "÷", "%"];
+const MAX_DECIMAL = 6; // decimal limit
+
+buttons.forEach(button => {
+  button.addEventListener("click", () => {
+    let value = button.innerText;
+
+    /* ===== AC ===== */
+    if (value === "AC") {
+      expression = "";
+      input.value = "0";
+      return;
+    }
+
+    /* ===== DEL ===== */
+    if (value === "DEL") {
+      expression = expression.slice(0, -1);
+      input.value = expression || "0";
+      return;
+    }
+
+    /* ===== = ===== */
+    if (value === "=") {
+      try {
+        let finalExp = expression
+          .replace(/×/g, "*")
+          .replace(/÷/g, "/");
+
+        let result = eval(finalExp);
+
+        // decimal control
+        if (Number.isFinite(result)) {
+          result = parseFloat(result.toFixed(MAX_DECIMAL));
+        }
+
+        input.value = result;
+        expression = result.toString();
+      } catch {
+        input.value = "Error";
+        expression = "";
+      }
+      return;
+    }
+
+    /* ===== % ===== */
+    if (value === "%") {
+      if (expression === "") return;
+      expression += "/100";
+      input.value = expression;
+      return;
+    }
+
+    /* ===== DOT CONTROL ===== */
+    if (value === ".") {
+      let lastNumber = expression.split(/[\+\-\×\÷]/).pop();
+      if (lastNumber.includes(".")) return; // ek hi dot allow
+      if (lastNumber === "") expression += "0";
+    }
+
+    /* ===== OPERATOR CONTROL ===== */
+    let lastChar = expression.slice(-1);
+
+    if (operators.includes(value)) {
+      if (operators.includes(lastChar)) {
+        expression = expression.slice(0, -1) + value;
+      } else {
+        expression += value;
+      }
+    } else {
+      expression += value;
+    }
+
+    input.value = expression;
+  });
+});
+</script>
+  
+</body>
+</html>
